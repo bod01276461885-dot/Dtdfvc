@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوده المكسيكي - حلول وتطوير سيبراني</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(11, 15, 25, 0.85), rgba(11, 15, 25, 0.85)),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.1"><path d="M10 10h80v80H10z" fill="none" stroke="%2300d2ff" stroke-width="1"/></svg>');
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(10, 15, 30, 0.95);
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 2px solid #00d2ff55;
+            overflow: hidden;
+        }
+
+        /* نافذة الترحيب بدون كلمة تحذير */
+        #welcomeModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .welcome-card {
+            background: #050505;
+            border: 2px solid #00d2ff;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.6);
+            max-width: 350px;
+        }
+
+        .welcome-card h2 {
+            color: #00d2ff;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            text-shadow: 0 0 10px #00d2ff;
+        }
+
+        .welcome-card p {
+            color: #e2e8f0;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .welcome-btn {
+            background: #00d2ff;
+            color: #0b0f19;
+            border: none;
+            padding: 10px 25px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 0 10px #00d2ff;
+        }
+
+        /* شريط العنوان العلوي */
+        .app-header {
+            background: linear-gradient(90deg, #1a237e, #0d47a1);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #00d2ff;
+        }
+
+        .app-header h1 {
+            font-size: 1.1rem;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: center;
+            flex-grow: 1;
+            text-shadow: 0 0 10px #00d2ff;
+        }
+
+        .menu-icon {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #00d2ff;
+        }
+
+        /* الشريط الجانبي */
+        .sidebar {
+            position: absolute;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            height: 100%;
+            background: rgba(8, 12, 20, 0.98);
+            border-left: 3px solid #00d2ff;
+            box-shadow: -10px 0 30px rgba(0, 210, 255, 0.5);
+            transition: 0.4s ease-in-out;
+            z-index: 1000;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            right: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .close-sidebar {
+            color: #ffffff;
+            font-size: 1.8rem;
+            cursor: pointer;
+            background: rgba(255,0,0,0.2);
+            padding: 0 10px;
+            border-radius: 5px;
+        }
+
+        .sidebar-profile-img {
+            width: 100%;
+            height: 180px;
+            border-radius: 10px;
+            border: 2px solid #00d2ff;
+            object-fit: cover;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
+        }
+
+        .sidebar-btn {
+            display: block;
+            background: linear-gradient(90deg, #4b6cb7, #182848);
+            color: #ffffff;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #00d2ff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .sidebar-btn:hover {
+            background: #00d2ff;
+            color: #0b0f19;
+            box-shadow: 0 0 15px #00d2ff;
+        }
+
+        .love-box {
+            background: rgba(255, 64, 129, 0.1);
+            border: 1px solid #ff4081;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            margin-top: 10px;
+            box-shadow: inset 0 0 10px rgba(255, 64, 129, 0.2);
+        }
+
+        .love-box .symbols {
+            font-size: 1.3rem;
+            color: #ff4081;
+            margin-bottom: 5px;
+            text-shadow: 0 0 8px #ff4081;
+        }
+
+        .love-box p {
+            font-size: 0.8rem;
+            color: #f1f5f9;
+            line-height: 1.3;
+        }
+
+        .top-banner {
+            margin: 15px;
+            padding: 12px;
+            background: rgba(0, 210, 255, 0.1);
+            border: 2px solid #00d2ff;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #00ffff;
+            box-shadow: inset 0 0 10px rgba(0, 210, 255, 0.4);
+            text-shadow: 0 0 8px #00ffff;
+        }
+
+        /* زر خدمات مجال المكسيكي الشامل */
+        .mexican-main-btn-container {
+            padding: 0 15px;
+            margin-bottom: 15px;
+        }
+
+        .mexican-main-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #ff0033, #8b0000);
+            color: white;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #ff0033;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 0, 51, 0.5);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .mexican-main-btn:hover {
+            opacity: 0.9;
+            box-shadow: 0 0 25px rgba(255, 0, 51, 0.8);
+            transform: scale(1.02);
+        }
+
+        /* نافذة منبثقة لجميع خدمات مجال المكسيكي وتحليلها */
+        .mexican-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .mexican-modal-content {
+            background: #0f172a;
+            border: 2px solid #ff0033;
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 0 30px rgba(255,0,51,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mexican-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ff003355;
+            padding-bottom: 10px;
+            margin-bottom: 5px;
+        }
+
+        .mexican-modal-header h3 {
+            color: #ff0033;
+            font-size: 1.1rem;
+            text-shadow: 0 0 8px #ff0033;
+        }
+
+        .close-mexican-modal {
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: rgba(255,0,0,0.3);
+            padding: 0 8px;
+            border-radius: 5px;
+        }
+
+        .mex_btn_item {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: 1px solid #00d2ff;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .mex_btn_item.blue {
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+        }
+
+        .mex_btn_item.red {
+            background: linear-gradient(90deg, #4b0000, #8b0000);
+            border-color: #ff0033;
+        }
+
+        .mex_btn_item:hover {
+            opacity: 0.85;
+            transform: scale(1.02);
+        }
+
+        /* شبكة الخدمات الأصلية */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 15px;
+        }
+
+        .service-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid #00d2ff;
+            border-radius: 10px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 120px;
+        }
+
+        .service-box:hover {
+            background: rgba(0, 210, 255, 0.2);
+            transform: scale(1.03);
+            box-shadow: 0 0 15px #00d2ff;
+        }
+
+        .service-icon {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .service-title {
+            font-size: 0.75rem;
+            color: #ffffff;
+            font-weight: bold;
+            line-height: 1.2;
+        }
+
+        /* نافذة Terminal الوهمية */
+        .terminal-output {
+            margin: 0 15px 15px 15px;
+            background: #000000;
+            border: 1px solid #00d2ff;
+            border-radius: 8px;
+            padding: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.8rem;
+            color: #00ff66;
+            height: 90px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        /* قسم التواصل واتساب */
+        .whatsapp-section {
+            padding: 15px;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .whatsapp-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(90deg, #25d366, #128c7e);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 0 15px rgba(37, 211, 102, 0.5);
+            border: 1px solid #ffffff55;
+        }
+
+        /* البانر السفلي */
+        .bottom-banner {
+            margin: 0 15px 15px 15px;
+            padding: 10px;
+            background: rgba(0, 210, 255, 0.1);
+            border: 2px solid #00d2ff;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ff4081;
+            box-shadow: inset 0 0 10px rgba(0, 210, 255, 0.4);
+        }
+
+        /* نافذة التفاصيل مع زر النسخ */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #0f172a;
+            border: 2px solid #00d2ff;
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 20px #00d2ff;
+        }
+
+        .modal-content h3 {
+            color: #00d2ff;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .modal-content p {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: right;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 5px;
+            white-space: pre-line;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            background: #00d2ff;
+            color: #0b0f19;
+            border: none;
+            padding: 8px 15px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .copy-btn {
+            background: #25d366;
+            color: white;
+        }
+
+        /* نافذة محاكاة التهكير الكبرى بشاشة كاملة */
+        #hackingModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.98);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            padding: 10px;
+        }
+
+        .hacking-box {
+            background: #000000;
+            border: 2px solid #00ff66;
+            width: 100vw;
+            height: 100vh;
+            border-radius: 0px;
+            padding: 20px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #00ff66;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset 0 0 50px rgba(0, 255, 102, 0.2);
+            overflow: hidden;
+        }
+
+        .hacking-header {
+            border-bottom: 1px solid #00ff66;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .hacking-screen {
+            flex-grow: 1;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            white-space: pre-line;
+            text-align: left;
+            direction: ltr;
+        }
+
+        .hacking-close-btn {
+            background: #ff0033;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            display: none;
+            margin-top: 10px;
+            align-self: center;
+            direction: rtl;
+            font-size: 1rem;
+        }
+
+        /* تنسيقات الذكاء الاصطناعي وقسم إنستجرام */
+        .ai-chat-btn {
+            margin: 0 15px 10px 15px;
+            background: linear-gradient(90deg, #8a2be2, #4b0082);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #9370db;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.4);
+        }
+
+        #aiModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 5000;
+            padding: 15px;
+        }
+
+        .ai-box {
+            background: #0d1117;
+            border: 2px solid #8a2be2;
+            width: 100%;
+            max-width: 400px;
+            height: 80vh;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(138,43,226,0.5);
+        }
+
+        .ai-header {
+            background: #161b22;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+            color: #d2a8ff;
+            font-weight: bold;
+        }
+
+        .ai-messages {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ai-msg {
+            padding: 10px 14px;
+            border-radius: 8px;
+            max-width: 80%;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .ai-msg.bot {
+            background: #21262d;
+            color: #c9d1d9;
+            align-self: flex-start;
+            border: 1px solid #30363d;
+        }
+
+        .ai-msg.user {
+            background: #1f6feb;
+            color: white;
+            align-self: flex-end;
+        }
+
+        .ai-input-area {
+            padding: 10px;
+            background: #161b22;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #30363d;
+        }
+
+        .ai-input-area input {
+            flex-grow: 1;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            padding: 10px;
+            color: white;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        .ai-input-area button {
+            background: #8a2be2;
+            color: white;
+            border: none;
+            padding: 0 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* تنسيق قسم إنستجرام (بوده السعيد - 2 مليون متابع) */
+        #instaModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 6000;
+            padding: 10px;
+        }
+
+        .insta-container {
+            background: #000000;
+            border: 2px solid #ff4081;
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(255,64,129,0.4);
+        }
+
+        .insta-top-bar {
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #262626;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .insta-profile-body {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .insta-profile-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .insta-avatar-wrapper {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid #ff4081;
+            overflow: hidden;
+        }
+
+        .insta-avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .insta-stats {
+            display: flex;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .insta-stat-num {
+            font-weight: bold;
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .insta-stat-label {
+            font-size: 0.75rem;
+            color: #a8a8a8;
+        }
+
+        .insta-bio {
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            color: #efefef;
+        }
+
+        .insta-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .insta-btn {
+            flex: 1;
+            background: #efefef;
+            color: #000;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+        }
+
+        .insta-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+        }
+
+        .insta-grid-item {
+            aspect-ratio: 1;
+            background: #121212;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            border: 1px solid #262626;
+        }
+
+        .insta-footer-nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            border-top: 1px solid #262626;
+            background: #000;
+            font-size: 1.3rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- نافذة الترحيب بدون كلمة تحذير -->
+    <div id="welcomeModal">
+        <div class="welcome-card">
+            <h2>✨ مرحباً بك يا بطل ✨</h2>
+            <p>أنت الآن في النطاق السيبراني الخاص بـ <b>بوده المكسيكي</b>. استعد لاستكشاف أحدث الحلول وأقوى الأدوات التقنية!</p>
+            <button class="welcome-btn" onclick="closeWelcome()">الدخول للسيستم</button>
+        </div>
+    </div>
+
+    <!-- نافذة محاكاة التهكير (شاشة كاملة) -->
+    <div id="hackingModal">
+        <div class="hacking-box">
+            <div class="hacking-header">
+                <span>EL-MEXICANO ROOT TERMINAL v9.9 - FULLSCREEN EXPLOIT</span>
+                <span style="color: #ff0033;">● LIVE 60s HACKING IN PROGRESS</span>
+            </div>
+            <div id="hackingScreen" class="hacking-screen"></div>
+            <button id="hackingCloseBtn" class="hacking-close-btn" onclick="closeHackingModal()">إغلاق تقرير الاختراق الشامل</button>
+        </div>
+    </div>
+
+    <!-- نافذة المساعد الذكي (AI Chat) -->
+    <div id="aiModal">
+        <div class="ai-box">
+            <div class="ai-header">
+                <span>🤖 مساعد المكسيكي الذكي للعملاء</span>
+                <span style="cursor: pointer; color: #ff0033; font-size: 1.2rem;" onclick="closeAiModal()">&times;</span>
+            </div>
+            <div id="aiMessages" class="ai-messages">
+                <div class="ai-msg bot">أهلاً بك يا غالي في دعم المكسيكي السيبراني! أنا مساعدك الذكي، كيف يمكنني خدمتك اليوم في الحماية أو تطوير التطبيقات؟</div>
+            </div>
+            <div class="ai-input-area">
+                <input type="text" id="aiUserInput" placeholder="اكتب استفسارك هنا..." onkeypress="if(event.key === 'Enter') sendAiMessage()">
+                <button onclick="sendAiMessage()">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة قسم إنستجرام (بوده السعيد - 2 مليون متابع) -->
+    <div id="instaModal">
+        <div class="insta-container">
+            <div class="insta-top-bar">
+                <span>bdlrhmnsyd9857...</span>
+                <span style="cursor: pointer; color: #ff4081;" onclick="closeInstaModal()">&times;</span>
+            </div>
+            <div class="insta-profile-body">
+                <div class="insta-profile-header">
+                    <div class="insta-avatar-wrapper">
+                        <img src="image_0.png" alt="بوده السعيد">
+                    </div>
+                    <div class="insta-stats">
+                        <div>
+                            <div class="insta-stat-num">24</div>
+                            <div class="insta-stat-label">منشورات</div>
+                        </div>
+                        <div>
+                            <div class="insta-stat-num">2 مليون</div>
+                            <div class="insta-stat-label">المتابعون</div>
+                        </div>
+                        <div>
+                            <div class="insta-stat-num">138</div>
+                            <div class="insta-stat-label">متابعة</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="insta-bio">
+                    <b>بوده السعيد</b><br>
+                    🌙 في وضع النوم<br>
+                    حلول وتطوير سيبراني وأمن معلومات 🔥
+                </div>
+                <div class="insta-actions">
+                    <button class="insta-btn" onclick="alert('تعديل الملف الشخصي نشط!')">تعديل الملف الشخصي</button>
+                    <button class="insta-btn" onclick="alert('تم نسخ رابط الملف الشخصي بنجاح!')">مشاركة الملف الشخصي</button>
+                </div>
+                <div class="insta-grid">
+                    <div class="insta-grid-item">❤️</div>
+                    <div class="insta-grid-item">🕷️</div>
+                    <div class="insta-grid-item">⚖️</div>
+                    <div class="insta-grid-item">💻</div>
+                    <div class="insta-grid-item">👵</div>
+                    <div class="insta-grid-item">😢</div>
+                    <div class="insta-grid-item">📷</div>
+                    <div class="insta-grid-item">🖤</div>
+                    <div class="insta-grid-item">👾</div>
+                </div>
+            </div>
+            <div class="insta-footer-nav">
+                <span>🏠</span>
+                <span>🔍</span>
+                <span>➕</span>
+                <span>▶️</span>
+                <span>👤</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- الهيدر العلوي -->
+        <div class="app-header">
+            <span class="menu-icon" onclick="toggleSidebar()">&#9776;</span>
+            <h1>حلول وتطوير سيبراني</h1>
+            <span style="width: 24px;"></span>
+
+            <!-- الشريط الجانبي -->
+            <div id="mySidebar" class="sidebar">
+                <div class="sidebar-header">
+                    <span class="close-sidebar" onclick="toggleSidebar()">&times;</span>
+                </div>
+
+                <img src="image_0.png" alt="بوده المكسيكي" class="sidebar-profile-img">
+
+                <a href="javascript:void(0);" onclick="startHackingSequence()" class="sidebar-btn">رقمي واتساب 👾 🍷</a>
+                <a href="javascript:void(0);" onclick="showProgrammingAcademyInfo()" class="sidebar-btn" style="background: linear-gradient(90deg, #00d2ff, #0077b6);">تعليم البرمجة مع المكسيكي 💻🔥</a>
+                <a href="#" onclick="alert('جاري الانتقال للبوت...');" class="sidebar-btn">البوت تليجرام 💥 😍</a>
+                <a href="#" onclick="alert('بوده المكسيكي الأسطورة الحية.');" class="sidebar-btn">بوده الاسطوره الأصلي 👾</a>
+                <a href="javascript:void(0);" onclick="openInstaModal()" class="sidebar-btn" style="background: linear-gradient(90deg, #ff4081, #c2185b);">إنستجرام بوده السعيد (2 مليون) 📸🔥</a>
+
+                <div class="love-box">
+                    <div class="symbols">ملك ❤️ المكسيكي</div>
+                    <p>ملك يا نور عيوني وأميرة قلبي، حبك هو القوة التي تحركني في كل مكان، أنتِ أجمل أقدار حياتي يا غالية.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- البانر العلوي -->
+        <div class="top-banner">
+            بوده المكسيكي 🥂 😈
+        </div>
+
+        <!-- زر المساعد الذكي المتحرك في الواجهة الرئيسية -->
+        <div style="padding: 0 15px; margin-bottom: 10px;">
+            <button class="ai-chat-btn" onclick="openAiModal()">🤖 اسأل ذكاء المكسيكي الاصطناعي 💬</button>
+        </div>
+
+        <!-- زر مستقل لفتح قائمة خدمات مجال المكسيكي بالكامل -->
+        <div class="mexican-main-btn-container">
+            <button class="mexican-main-btn" onclick="openMexicanModal()">🔥 مجال المكسيكي (التحليل الشامل والخدمات) 🔥</button>
+        </div>
+
+        <!-- نافذة منبثقة تحتوي على كافة خدمات مجال المكسيكي -->
+        <div id="mexicanModal" class="mexican-modal">
+            <div class="mexican-modal-content">
+                <div class="mexican-modal-header">
+                    <h3>تحليل وشرح خدمات مجال المكسيكي</h3>
+                    <span class="close-mexican-modal" onclick="closeMexicanModal()">&times;</span>
+                </div>
+
+                <div class="mex_btn_item blue" onclick="showServiceInfo('1. عمل لينك شات (إنشاء رابط محادثة وهمي)', '【الشرح】:\nرابط يوهم الضحية بأنه محادثة رسمية (مثل واتساب أو تليجرام), ولكن يتم توجيهه لصفحة احتيالية (Phishing) لسرقة بيانات الدخول.\n\n【طريقة العمل】:\nاستخدام مواقع الروابط المزيفة أو أساليب الهندسة الاجتماعية.\n\n【الخطر القانوني والأمني】:\nيعتبر احتيالاً إلكترونياً صريحاً ويعاقب عليه القانون بشدة.')">1. عمل لينك شات (رابط وهمي)</div>
+
+                <div class="mex_btn_item red" onclick="showServiceInfo('2. سحب أرقام واتس بطريقة مودي', '【الشرح】:\nأسلوب لسرقة حسابات واتساب عبر استغلال ثغرات عملية التحقق (رمز الـ 6 أرقام) أو تطبيقات مزيفة.\n\n【طريقة العمل】:\nخداع الضحية لإرسال رمز التحقق أو تفعيل خاصية الربط بالأجهزة سراً.\n\n【الخطر القانوني والأمني】:\nاستيلاء كامل على الحساب الشخصي, قراءة الرسائل, وانتحال الشخصية في جرائم معلوماتية.')">2. سحب أرقام واتس بطريقة مودي</div>
+
+                <div class="mex_btn_item blue" onclick="showServiceInfo('3. سحب حسابات إنستا بطريقة SAYED', '【الشرح】:\nطريقة لسرقة حسابات إنستجرام عبر ثغرة نسيان كلمة المرور أو اختراق البريد المرتبط.\n\n【طريقة العمل】:\nتغيير البريد الإلكتروني للحساب باعتراض أكواد التأكيد البرمجية.\n\n【الخطر القانوني والأمني】:\nفقدان السيطرة على الحساب والتعرض للابتزاز أو تشويه السيرة الذاتية بنشر محتوى مسيء.')">3. سحب حسابات إنستا بطريقة SAYED</div>
+
+                <div class="mex_btn_item red" onclick="showServiceInfo('4. أكواد وثغرات مجانية', '【الشرح】:\nمشاركة أكواد برمجية (مثل SQLi أو XSS) تستغل عيوب التطبيقات والمواقع في قنوات القرصنة.\n\n【طريقة العمل】:\nتستهدف استغلال الضعف البرمجية لاختراق السيرفرات وقواعد البيانات.\n\n【الخطر القانوني والأمني】:\nمشاركة أو استخدام هذه الأكواد يعد جريمة قرصنة جنائية تعرض للمساءلة القانونية السجن.')">4. أكواد وثغرات مجانية</div>
+
+                <div class="mex_btn_item blue" onclick="showServiceInfo('5. اسكرينات متنوعة (لقطات شاشة)', '【الشرح】:\nصور لعمليات اختراق وهمية أو سابقة تُستخدم كأدلة ملفقة لإقناع الضحايا.\n\n【طريقة العمل】:\nتُعرض لجذب الزبائن ودفعهم لدفع أموال مقابل خدمات وهمية.\n\n【الخطر القانوني والأمني】:\nتُعد جزءاً مباشراً من شبكات النصب والاحتيال المالي الإلكتروني.')">5. اسكرينات متنوعة (لقطات شاشة)</div>
+
+                <div class="mex_btn_item red" onclick="showServiceInfo('6. حماية حسابك التليجرام والواتساب', '【الشرح】:\nخدمة توصف بالدفاعية لكنها غالباً ما تستخدم لجمع بيانات الضحايا أو النصب عليهم.\n\n【طريقة العمل】:\nإيهاب المستخدم بحاجته للحماية لسرقة بيانات حساسة أو فرض رسوم مالية بلا فائدة.\n\n【الخطر القانوني والأمني】:\nفقدان الأمان والثقة, والوقوع فريسة للمبتزازين تحت غطاء الحماية الوهمية.')">6. حماية حسابك (خدمة وهمية)</div>
+
+                <div class="mex_btn_item blue" onclick="showServiceInfo('7. شرح حالات لتعليم الهالك (التدمير)', '【الشرح】:\nدروس تخريبية تهدف لتعطيل الأجهزة وإتلافها تماماً وجعلها غير صالحة للاستخدام (Bricking).\n\n【طريقة العمل】:\nبث ملفات أو أوامر برمجية خبيثة تدمر نظام تشغيل الهاتف.\n\n【الخطر القانوني والأمني】:\nفعل تخريبي إجرامي يهدف لإتلاف ممتلكات الغير وتخريبها عن عمد.')">7. شرح حالات لتعليم الهالك</div>
+
+                <div class="mex_btn_item red" onclick="showServiceInfo('8. ملفات فرمطة وفشخ الفون (تجميد الهاتف)', '【الشرح】:\nملفات APK أو روابط تسبب تجميد الهاتف واستهلاك معالجه بالكامل حتى يتلف أو ينطفئ.\n\n【طريقة العمل】:\nاستغلال ثغرات معالجة ملفات الصور والوسائط في نظام التشغيل.\n\n【الخطر القانوني والأمني】:\nإلحاق أضرار مادية جسيمة بأجهزة الضحايا وتعطيل مصالحهم الشخصية والعملية.')">8. ملفات فرمطة وفشخ الفون</div>
+
+                <div class="mex_btn_item blue" onclick="showServiceInfo('9. شرح فك وحظر الأرقام', '【الشرح】:\nطرق لإلغاء حظر الأرقام أو حظر أرقام أشخاص آخرين دون علمهم باستخدام برامج خارجية.\n\n【طريقة العمل】:\nاستخدام أكواد أو إرسال بلاغات كيدية جماعية للضغط على الدعم الفني.\n\n【الخطر القانوني والأمني】:\nتُستخدم لمضايقة وترهيب الأفراد والاعتداء على خصوصيتهم الرقمية.')">9. شرح فك وحظر الأرقام</div>
+
+                <div class="mex_btn_item red" onclick="showServiceInfo('10. أكواد فك التمبيبات (الإيقافات)', '【الشرح】:\nمحاولة تجاوز إيقاف الخدمات والحسابات عبر ثغرات في أنظمة الشركات.\n\n【طريقة العمل】:\nالتلاعب بأنظمة الدعم الفني أو استخدام أكواد لاختبار نظام الحظر الآلي.\n\n【الخطر القانوني والأمني】:\nانتهاك سياسات المنصات الرقمية وقد يؤدي إلى الحظر النهائي والجذري للحسابات.')">10. أكواد فك التمبيبات</div>
+
+                <div class="mex_btn_item blue" onclick="showServiceInfo('11. شرح فك حظر انتهاك (إيقاف مخالف)', '【الشرح】:\nمزاعم بقدرة أشخاص على استعادة الحسابات المحظورة بسبب انتهاكات جسيمة لقوانين المنصات.\n\n【طريقة العمل】:\nتقديم طلبات استئناف وهمية أو النصب على المستخدمين بأموال طائلة.\n\n【الخطر القانوني والأمني】:\nعملية نصب مالية بحتة تهدف لسرقة الأموال دون تقديم أي فائدة حقيقية.')">11. شرح فك حظر انتهاك</div>
+
+                <div class="mex_btn_item red" onclick="showServiceInfo('12. أكواد فك انتهاك مطروقة (قديمة)', '【الشرح】:\nأكواد قديمة تم رصدها وإغلاق ثغراتها من الشركات, ويتم تداولها بلا فائدة.\n\n【طريقة العمل】:\nبيع الوهم للمستخدمين باعتبارها حلولاً سحرية وهي منتهية الصلاحية.\n\n【الخطر القانوني والأمني】:\nاحتيال تجاري رقمي يروج لمعلومات مضللة ومغلوطة.')">12. أكواد فك انتهاك مطروقة</div>
+            </div>
+        </div>
+
+        <!-- نافذة Terminal لتنفيذ عملية الاختراق -->
+        <div id="terminal" class="terminal-output">
+            > System initialized...<br>
+            > Ready for execution commands...
+        </div>
+
+        <!-- شبكة الخدمات الأصلية -->
+        <div class="grid-container">
+            <div class="service-box" onclick="showServiceInfo('بنود واتساب للنسخ العكسي', 'أكواد مخصصة لعمل حظر عكسي وثغرات برمجية لحماية حسابات الواتساب وتأمينها.')">
+                <div class="service-icon">🚫</div>
+                <div class="service-title">بنود واتساب للنسخ العكسي</div>
+            </div>
+
+            <div class="service-box" onclick="showServiceInfo('جميع الصور الملغمة', 'دمج سكربتات تتبع وسحب بيانات داخل الصور الشخصية بطريقة احترافية خفية.')">
+                <div class="service-icon">📂</div>
+                <div class="service-title">جميع الصور الملغمة</div>
+            </div>
+
+            <div class="service-box" onclick="showServiceInfo('اكواد فك حظر الارقام', 'مجموعة أكواد وسكربتات قوية لإرسالها لدعم واتساب وفك الحظر عن الأرقام المحظورة بسرعة.')">
+                <div class="service-icon">🤖</div>
+                <div class="service-title">اكواد فك حظر الارقام 👍</div>
+            </div>
+
+            <div class="service-box" onclick="showServiceInfo('اكواد حظر ارقام عبد الحمسا', 'أكواد متقدمة وموثوقة لتعطيل وحظر الأرقام المخالفة وضمان أمان المنصة.')">
+                <div class="service-icon">💻</div>
+                <div class="service-title">اكواد حظر ارقام عبد الحمسا</div>
+            </div>
+
+            <div class="service-box" onclick="showServiceInfo('اكواد فك تخمين', 'تجاوز حدود محاولات الدخول الخاطئة وفك حظر التخمين المؤقت عن السيرفرات.')">
+                <div class="service-icon">⚙️</div>
+                <div class="service-title">اكواد فك تخمين</div>
+            </div>
+
+            <div class="service-box" onclick="showServiceInfo('موقع واتساب للمساعدة', 'بوابة الدعم السريع والروابط المباشرة لتقديم بلاغات وحل المشاكل التقنية.')">
+                <div class="service-icon">🌐</div>
+                <div class="service-title">موقع واتساب للمساعدة ℀</div>
+            </div>
+
+            <div class="service-box" onclick="showServiceInfo('حل مشكله تحتاج لاسم', 'معالجة الثغرات البرمجية المستعصية وإصلاح أخطاء الاستجابة والتعرف على الأجهزة.')">
+                <div class="service-icon">📊</div>
+                <div class="service-title">حل مشكله تحتاج لاسم</div>
+            </div>
+
+            <div class="service-box" onclick="showServiceInfo('اكواد فنش مع طنقه فك ، قمک', 'سكربتات حصرية لعمل فجوة برمجية وتجاوز حماية الجلسات والتحكم بالصلاحيات.')">
+                <div class="service-icon">📱</div>
+                <div class="service-title">اكواد فنش مع طنقه فك ، قمک</div>
+            </div>
+
+            <div class="service-box" onclick="showServiceInfo('طرق جديده في المجال 👍', 'أحدث ثغرات وأساليب الحماية السيبرانية واختبار الاختراق لعام 2026.')">
+                <div class="service-icon">💻</div>
+                <div class="service-title">طرق جديده في المجال 👍</div>
+            </div>
+        </div>
+
+        <!-- البانر السفلي -->
+        <div class="bottom-banner">
+            بوده المكسيكي 💋 🇪🇬
+        </div>
+
+        <!-- قسم التواصل واتساب -->
+        <div class="whatsapp-section">
+            <a href="https://wa.me/201276461885" target="_blank" class="whatsapp-btn">
+                تواصل عبر الواتساب (الدعم المباشر)
+            </a>
+        </div>
+    </div>
+
+    <!-- نافذة تفاصيل الخدمة المنبثقة مع زر النسخ -->
+    <div id="serviceModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">عنوان الخدمة</h3>
+            <p id="modalDesc">نبذة عن الخدمة...</p>
+            <div class="modal-actions">
+                <button class="modal-btn copy-btn" onclick="copyServiceText()">نسخ الشرح</button>
+                <button class="modal-btn" onclick="executeService()">تنفيذ عملية</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentServiceName = "";
+        let currentServiceDesc = "";
+
+        function closeWelcome() {
+            document.getElementById('welcomeModal').style.display = 'none';
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('mySidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        function openMexicanModal() {
+            document.getElementById('mexicanModal').style.display = 'flex';
+        }
+
+        function closeMexicanModal() {
+            document.getElementById('mexicanModal').style.display = 'none';
+        }
+
+        function showServiceInfo(title, desc) {
+            currentServiceName = title;
+            currentServiceDesc = desc;
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            document.getElementById('serviceModal').style.display = 'flex';
+        }
+
+        function copyServiceText() {
+            navigator.clipboard.writeText(currentServiceDesc).then(() => {
+                alert('تم نسخ التفاصيل والتحليل بنجاح!');
+            });
+        }
+
+        function executeService() {
+            document.getElementById('serviceModal').style.display = 'none';
+            const term = document.getElementById('terminal');
+            term.style.display = 'block';
+            term.innerHTML = `> Initializing protocol for: ${currentServiceName}<br>`;
+            
+            let count = 0;
+            const timer = setInterval(() => {
+                count += 25;
+                term.innerHTML += `> Processing security analysis... [${count}%]<br>`;
+                term.scrollTop = term.scrollHeight;
+                if(count >= 100) {
+                    clearInterval(timer);
+                    term.innerHTML += `<span style="color: #00ffff;">> [DONE]: تم استعراض التحليل الأمني بنجاح!</span><br>`;
+                }
+            }, 300);
+        }
+
+        function showProgrammingAcademyInfo() {
+            toggleSidebar();
+            const title = "تعليم البرمجة مع المكسيكي (المنهج الشامل والاحترافي)";
+            const desc = `أهلاً بك في أكاديمية تعليم البرمجة مع المكسيكي، المنصة الأضخم والأشمل لتأسيس وتدريب المبرمجين والمهتمين بأمن المعلومات والتقنية الحديثة من الصفر وحتى الاحتراف المطلق. تم تصميم هذا البرنامج بعناية فائقة وبمجهود استثنائي ليكون بمثابة خريطة طريق متكاملة لكل من يرغب في اقتحام عالم البرمجة وتطوير الويب والأمن السيبراني بأسلوب مبسط، عميق، واحترافي يحاكي كبرى المعاهد العالمية.
+
+في هذا الشرح الشامل، سنأخذك في رحلة هندسية وتقنية فريدة لتعلم كافة تفاصيل وخبايا هذا المجال الواسع:
+
+أولاً: تأسيس مفاهيم لغة هيكلة صفحات الويب (HTML5)
+تعتبر لغة HTML هي الهيكل العظمي لأي موقع إلكتروني أو تطبيق ويب. في هذا القسم، نتعلم كيف نبني الأساس السليم باستخدام العناصر الدلالية (Semantic Elements)، وترتيب العناوين، وإدارة الفقرات، وتصميم الجداول المعقدة، وربط وسائط الوسائط المتعددة كالصور والفيديوهات والملفات الصوتية بدقة متناهية. يتم التركيز على كتابة أكواد نظيفة (Clean Code) تتوافق مع معايير الويب الحديثة ومعايير الوصول الشامل للمستخدمين، مما يضمن أداءً خارقاً وسرعة تحميل عالية للمنصات الرقمية.
+
+ثانياً: هندسة التنسيق والتصميم الجمالي (CSS3 & Responsive Design)
+لا قيمة لهيكل بلا تصميم جذاب! من خلال هذا المحور العميق، نتعمق في عالم الأنماط المتسلسلة (CSS3), حيث نتعلم كيفية توظيف الألوان المتناسقة (Gradients)، والظل الاحترافي (Box-Shadow), وتنسيق الخطوط العصرية. والأهم من ذلك، نتعلم تقنيات التصميم المتجاوب (Responsive Design) باستخدام وحدات القياس المرنة وFlexbox وCSS Grid، لضمان عمل واجهات التطبيقات والمواقع بكفاءة مذهلة على كافة الشاشات، بدءاً من الهواتف الذكية مروراً بالأجهزة اللوحية وصولاً إلى شاشات الكمبيوتر الكبرى، مع إضافة تأثيرات حركية (Animations) تضفي طابعاً تفاعلياً ومبهراً على الواجهات.
+
+ثالثاً: البرمجة الديناميكية والتفاعل الحقيقي (JavaScript ES6+)
+هنا يبدأ السحر الحقيقي للبرمجة! لغة JavaScript هي عقل التطبيق المدبر. في هذا القسم المتقدم، نتعلم كيفية التحكم الكامل بعناصر الصفحة (DOM Manipulation)، وإدارة الأحداث (Event Listeners)، وكتابة الدوال والبرمجة الكائنية (OOP). كما نتطرق بعمق إلى جلب البيانات عبر الشبكات باستخدام تقنيات (Fetch API وAsync/Await)، والتعامل مع الكائنات والمتغيرات والهياكل الشرطية المعقدة لتنفيذ وظائف ديناميكية حية مثل نوافذ التهكير الوهمية، وإدارة الجلسات، وأنظمة التنبيهات الذكية التي ترفع من كفاءة التفاعل البشري مع البرمجيات.
+
+رابعاً: أمن المعلومات والاختبار السيبراني الأخلاقي (Cybersecurity & Ethical Hacking)
+باعتبارنا في رحاب مدرسة المكسيكي العريقة، فإن الجانب الأمني يمثل حجر الأساس. نتعلم في هذا القسم المتقدم المبادئ الأساسية لاختبار الاختراق الأخلاقي، وفهم آليات عمل الثغرات الشهيرة مثل حقن قواعد البيانات (SQL Injection) وثغرات البرمجة عبر المواقع (XSS)، وكيفية تأمين السيرفرات والاتصالات الرقمية ضد محاولات الاختراق غير المشروع. نغرس في المبرمج عقلية المدافع والمختبر المحترف لضمان بناء تطبيقات صلبة ومنيعة ضد كافة التهديدات الرقمية المعاصرة.
+
+خامسأ: بناء وإدارة قواعد البيانات وهندسة السيرفرات (Backend Basics)
+لكي يكون المبرمج قادراً على بناء تطبيق متكامل (Full-Stack)، يجب أن يدرك كيف تُحفظ البيانات وتتم معالجتها في الخلفية. نتعلم مبادئ التعامل مع قواعد البيانات العلائقية وغير العلائقية، وطريقة ربط واجهات المستخدم الأمامية (Frontend) بالخوادم عبر طلبات HTTP الآمنة، وتخزين بيانات المستخدمين وجلسات العمل بصورة مشفرة وآمنة تماماً تضمن سرية المعلومات وتمنع أي تسريب محتمل.
+
+سادساً: مهارات حل المشكلات والتفكير المنطقي (Problem Solving)
+البرمجة ليست مجرد كتابة أكواد، بل هي طريقة تفكير. ندرّب الطلاب على كيفية تحليل المشكلات البرمجية المعقدة وتفكيكها إلى أجزاء صغيرة وسهلة الحل، واكتشاف الأخطاء (Debugging) وإصلاحها بكفاءة عالية باستخدام أدوات المطورين في المتصفحات (Developer Tools)، مما يختصر الكثير من الوقت والجهد في رحلة التطوير البرمجي.
+
+سابعاً: مشاريع عملية ونشر التطبيقات (Deployment & Real-world Projects)
+لا نكتفي بالشطر النظري، بل نعمل يداً بيد على بناء مشاريع حية وتطبيقية متكاملة (مثل تطبيقات إدارة المهام، بوابات الحماية السيبرانية، وتطبيقات الويب التفاعلية)، مع شرح كيفية رفع هذه المشاريع على الاستضافات السحابية وجعلها متاحة للمستخدمين عبر الإنترنت برابط مباشر، مع نصائح ذهبية حول كيفية بناء سيرة ذاتية قوية ودخول سوق العمل الحر (Freelancing) كمهندس برمجيات محترف ومستقل.
+
+إن هذا المنهج الشامل هو ثمرة خبرة طويلة وجهد مخلص لتقديم قيمة حقيقية لا تقدر بثمن لكل عشاق البرمجة والتقنية. انطلق الآن وابدأ رحلة التميز والاحتراف مع أكاديمية المكسيكي!`;
+
+            showServiceInfo(title, desc);
+        }
+
+        function startHackingSequence() {
+            toggleSidebar();
+            const modal = document.getElementById('hackingModal');
+            const screen = document.getElementById('hackingScreen');
+            const closeBtn = document.getElementById('hackingCloseBtn');
+            
+            modal.style.display = 'flex';
+            screen.innerHTML = '';
+            closeBtn.style.display = 'none';
+
+            const hackingLogs = [
+                "Initializing kernel socket connection to target node...",
+                "Bypassing Cloudflare WAF layers & SSL inspection...",
+                "Injecting buffer overflow payload into port 443...",
+                "Root access granted [UID=0/root @ EL-MEXICANO-SYS]...",
+                "Scanning memory addresses for active socket descriptors...",
+                "Dumping device memory partitions: /dev/block/bootdevice/by-name/userdata...",
+                "Decrypting SQLite databases for WhatsApp & Telegram sessions...",
+                "Extracting active session tokens and device fingerprints...",
+                "Harvesting contact lists, recent logs, and stored credentials...",
+                "Establishing secure backdoor tunnel via encrypted proxy...",
+                "Mounting remote virtual file system over SSH port 22...",
+                "Bypassing hardware security modules (HSM) and TEE...",
+                "Extracting OAuth tokens from browser cache containers...",
+                "Decimating local firewall rules and permission tables...",
+                "Synchronizing target node logs with command and control...",
+                "Injecting persistent background daemon into system init...",
+                "Extracting SMS verification codes and 2FA secrets...",
+                "Decrypting social media credential vaults...",
+                "Finalizing remote administration toolkit installation...",
+                "---------------------------------------------------",
+                "SUCCESS: Target compromised completely by El-Mexicano!",
+                "---------------------------------------------------\n"
+            ];
+
+            const victimData = `
+【 🎯 تقرير الاختراق الشامل للضحية المستهدفة 】
+
+📱 رقم الهاتف المستهدف:
++20 127 646 1885 (الضحية الرئيسي الموثق)
+
+🔐 الحسابات المخترقة بالكامل:
+- WhatsApp: نشط ومتصل (Session Token Active - Full Control)
+- Instagram: @mexicano_target_99 (البريد المرتبط: victim****@gmail.com)
+- Facebook: عبد الله الضحية (كلمة المرور المستخرجة: ********)
+- Telegram: @target_user_2026 (الصلاحيات: Superuser Admin)
+- TikTok: LIVE Rewards Active (رصيد مسحوب بنجاح)
+
+💬 أحدث الجمل والمحادثات المستخرجة للضحية:
+1. "يا ابني ابعت الكود بسرعة قبل ما المحفظة تقفل"
+2. "الباسوورد القديمة كانت ايه يا صاحبي؟"
+3. "صورتك الملغمة وصلت والدنيا تمام التمام معايا"
+4. "كلمني واتساب ضروري في الموضوع اللي اتفقنا عليه"
+5. "خلاص انا هقفل التليفون دلوقتي عشان الشحن قرب يخلص"
+
+---------------------------------------------------
+[!] تم سحب كافة الملفات والأدلة وتخزينها بنجاح في قاعدة بيانات البوده.
+            `;
+
+            let i = 0;
+            const delayPerStep = 2200;
+
+            function typeLogs() {
+                if (i < hackingLogs.length) {
+                    screen.innerHTML += hackingLogs[i] + "<br>";
+                    screen.scrollTop = screen.scrollHeight;
+                    i++;
+                    setTimeout(typeLogs, delayPerStep);
+                } else {
+                    let j = 0;
+                    function typeVictimInfo() {
+                        if (j < victimData.length) {
+                            screen.innerHTML += victimData.charAt(j);
+                            screen.scrollTop = screen.scrollHeight;
+                            j++;
+                            setTimeout(typeVictimInfo, 25);
+                        } else {
+                            closeBtn.style.display = 'block';
+                        }
+                    }
+                    typeVictimInfo();
+                }
+            }
+            typeLogs();
+        }
+
+        function closeHackingModal() {
+            document.getElementById('hackingModal').style.display = 'none';
+        }
+
+        function openAiModal() {
+            document.getElementById('aiModal').style.display = 'flex';
+        }
+
+        function closeAiModal() {
+            document.getElementById('aiModal').style.display = 'none';
+        }
+
+        function sendAiMessage() {
+            const input = document.getElementById('aiUserInput');
+            const text = input.value.trim();
+            if(!text) return;
+
+            const messagesContainer = document.getElementById('aiMessages');
+            messagesContainer.innerHTML += `<div class="ai-msg user">${text}</div>`;
+            input.value = '';
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            setTimeout(() => {
+                let reply = "أهلاً بك! يتم معالجة طلبك السيبراني بدقة عبر أنظمة البوده المكسيكي.";
+                const lower = text.toLowerCase();
+                if(lower.includes('سحب') || lower.includes('اختراق') || lower.includes('واتس')) {
+                    reply = "خدمات سحب الأرقام وحماية الحسابات متوفرة حصرياً عبر التواصل المباشر مع الدعم الفني بالواتساب.";
+                } else if(lower.includes('برمجة') || lower.includes('تعليم')) {
+                    reply = "يمكنك استعراض قسم 'تعليم البرمجة مع المكسيكي' من القائمة الجانبية لمعرفة كافة تفاصيل HTML و CSS و JavaScript!";
+                } else if(lower.includes('سعر') || lower.includes('فلوس') || lower.includes('مقابل')) {
+                    reply = "أسعار الخدمات تنافسية جداً وتعتمد على طبيعة الطلب، تواصل عبر زر الواتساب السفلي لتفاصيل أكثر.";
+                } else if(lower.includes('السلام') || lower.includes('ازيك') || lower.includes('مرحبا')) {
+                    reply = "وعليكم السلام ورحمة الله وبركاته يا غالي! معك مساعد المكسيكي الآلي، تفضل بما تريده.";
+                }
+
+                messagesContainer.innerHTML += `<div class="ai-msg bot">${reply}</div>`;
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 800);
+        }
+
+        function openInstaModal() {
+            toggleSidebar();
+            document.getElementById('instaModal').style.display = 'flex';
+        }
+
+        function closeInstaModal() {
+            document.getElementById('instaModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
